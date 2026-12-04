@@ -390,7 +390,6 @@ export default function App() {
       <Sidebar
         activePage={activePage}
         onNavigate={navigateTo}
-        taskCount={tasks.filter((task) => !task.done).length}
         isOpen={mobileMenuOpen}
       />
       <main className="main-area">

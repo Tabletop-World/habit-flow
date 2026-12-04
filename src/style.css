@@ -75,13 +75,11 @@ button {
   place-items: center;
   font-size: 16px;
 }
-.workspace b,
-.profile b {
+.workspace b {
   font-size: 12px;
   display: block;
 }
-.workspace small,
-.profile small {
+.workspace small {
   font-size: 10px;
   color: #999f95;
   display: block;
@@ -89,9 +87,6 @@ button {
 }
 .workspace > div:nth-child(2) {
   flex: 1;
-}
-.muted {
-  color: #a3a99f;
 }
 .nav-label {
   font-size: 9px;
@@ -126,14 +121,6 @@ button {
   color: #527a56;
   font-weight: 700;
 }
-.nav-count {
-  margin-left: auto;
-  background: #fff;
-  color: #6b8a6d;
-  border-radius: 6px;
-  padding: 2px 6px;
-  font-size: 10px;
-}
 .sidebar-bottom {
   margin-top: auto;
 }
@@ -155,28 +142,6 @@ button {
 .quote-card span {
   font-size: 10px;
   color: #929b7f;
-}
-.profile {
-  border-top: 1px solid #f0f1ed;
-  padding: 17px 4px 0;
-  margin-top: 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.profile > div:nth-child(2) {
-  flex: 1;
-}
-.avatar {
-  width: 31px;
-  height: 31px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #eed9c9;
-  color: #8f654d;
-  font-weight: 700;
-  font-size: 12px;
 }
 .main-area {
   margin-left: 246px;
@@ -224,20 +189,6 @@ button {
   border: 1px solid #eaede6;
   border-radius: 9px;
   background: #fff;
-}
-.notification i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #eda574;
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  border: 1px solid white;
-}
-.small-avatar {
-  width: 30px;
-  height: 30px;
 }
 .content {
   max-width: 1180px;
@@ -351,10 +302,6 @@ button {
   font-size: 9px;
   color: #a0a59c;
 }
-.positive {
-  color: #78a37b;
-  font-weight: 700;
-}
 .progress-track {
   height: 5px;
   border-radius: 10px;
@@ -394,12 +341,6 @@ button {
   bottom: -31px;
   font-size: 104px;
   color: #ffffff0b;
-}
-.streak-spark {
-  position: absolute;
-  right: 58px;
-  top: 47px;
-  color: #ffffff55;
 }
 .dashboard-grid {
   display: grid;
@@ -441,16 +382,6 @@ button {
   background: #eff4eb;
   border-radius: 20px;
   padding: 4px 8px;
-}
-.text-button {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  border: 0;
-  background: transparent;
-  color: #71916d;
-  font-size: 10px;
-  padding: 3px 0;
 }
 .week-head {
   display: grid;
@@ -705,44 +636,6 @@ button {
   color: #b1b6ad;
   font-size: 12px;
 }
-.bottom-note {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-top: 16px;
-  background: #fbf8ef;
-  border: 1px solid #f0ebdc;
-  border-radius: 11px;
-  padding: 12px 14px;
-}
-.note-icon {
-  width: 29px;
-  height: 29px;
-  background: #f6edd6;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-}
-.bottom-note div:nth-child(2) {
-  flex: 1;
-}
-.bottom-note b {
-  font-size: 10px;
-  color: #726b54;
-}
-.bottom-note p {
-  font-size: 9px;
-  color: #a49d88;
-  margin: 3px 0 0;
-}
-.bottom-note button {
-  border: 0;
-  background: transparent;
-  color: #b9b29f;
-  display: grid;
-  place-items: center;
-}
 footer {
   display: flex;
   align-items: center;
@@ -940,7 +833,6 @@ footer a {
   .nav-label,
   .nav-item span,
   .quote-card,
-  .profile,
   .sidebar nav .nav-item:not(.selected) {
     display: none;
   }
@@ -1051,15 +943,6 @@ footer a {
   .habit-streak {
     font-size: 8px;
   }
-  .bottom-note {
-    align-items: flex-start;
-  }
-  .bottom-note p {
-    line-height: 1.5;
-  }
-  .bottom-note button {
-    padding: 0;
-  }
   footer {
     gap: 12px;
     line-height: 1.5;
@@ -1148,30 +1031,6 @@ footer a {
     11px "DM Sans",
     sans-serif;
 }
-.toggle {
-  width: 39px;
-  height: 22px;
-  border: 0;
-  border-radius: 20px;
-  background: #dfe3dc;
-  padding: 3px;
-  transition: 0.2s;
-}
-.toggle i {
-  display: block;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px #0002;
-  transition: 0.2s;
-}
-.toggle.on {
-  background: #789574;
-}
-.toggle.on i {
-  transform: translateX(17px);
-}
 .secondary-button {
   display: flex;
   align-items: center;
@@ -1209,13 +1068,6 @@ footer a {
 .date-controls .icon-button {
   width: 32px;
   height: 32px;
-}
-.sidebar .profile {
-  margin-top: 14px;
-}
-.sidebar .profile .avatar {
-  background: #e8f0e5;
-  color: #64866a;
 }
 :root[data-theme="dark"] {
   color: #e8ede5;
@@ -1306,9 +1158,6 @@ footer a {
     gap: 5px;
     flex-direction: column;
     align-items: flex-end;
-  }
-  .habit-heading-actions .text-button {
-    font-size: 9px;
   }
   .habit-heading-actions .today-button {
     font-size: 0;
@@ -1607,9 +1456,6 @@ footer a {
   }
   .sidebar .sidebar-bottom {
     display: block;
-  }
-  .sidebar .profile {
-    display: none;
   }
   .sidebar .quote-card {
     display: block;

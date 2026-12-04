@@ -1,6 +1,6 @@
 import { Activity, LayoutDashboard, Settings2, Sparkles } from "lucide-react";
 
-export function Sidebar({ activePage, onNavigate, taskCount, isOpen }) {
+export function Sidebar({ activePage, onNavigate, isOpen }) {
   const links = [
     ["Overview", LayoutDashboard],
     ["Settings", Settings2],
@@ -40,9 +40,6 @@ export function Sidebar({ activePage, onNavigate, taskCount, isOpen }) {
           >
             <Icon size={18} />
             <span>{label}</span>
-            {label === "Tasks" && (
-              <span className="nav-count">{taskCount}</span>
-            )}
           </button>
         ))}
       </nav>

@@ -15,7 +15,6 @@ export function ItemEditor({
   onHabitIconChange,
   onTimeChange,
   onTagChange,
-  onCreateTagChange,
   onNewTagChange,
   onSave,
   onClose,
@@ -25,7 +24,7 @@ export function ItemEditor({
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <form
-        className={`modal ${isHabit ? "habit-editor-modal" : "task-editor-modal"}`}
+        className="modal"
         onSubmit={(event) => {
           event.preventDefault();
           onSave();
