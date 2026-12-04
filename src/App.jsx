@@ -1,0 +1,501 @@
+import { useEffect, useMemo, useState } from "react";
+import { Habit, Task, PlannerStorage, getWeekDates } from "./models.js";
+import { HabitsPanel } from "./components/HabitsPanel.jsx";
+import { ItemEditor } from "./components/ItemEditor.jsx";
+import { ProgressCards } from "./components/ProgressCards.jsx";
+import { ResetConfirmation } from "./components/ResetConfirmation.jsx";
+import { Sidebar } from "./components/Sidebar.jsx";
+import { SettingsPanel } from "./components/SettingsPanel.jsx";
+import { TasksPanel } from "./components/TasksPanel.jsx";
+import { Toast } from "./components/Toast.jsx";
+import { TopBar } from "./components/TopBar.jsx";
+import { WelcomeHeader } from "./components/WelcomeHeader.jsx";
+const SAMPLE_HABITS = [
+  {
+    id: 1,
+    title: "Morning stretch",
+    note: "10 minutes for yourself",
+    icon: "☀️",
+    color: "#f4a956",
+    completionDates: [],
+  },
+  {
+    id: 2,
+    title: "Read a book",
+    note: "At least 20 pages",
+    icon: "📖",
+    color: "#a18cdb",
+    completionDates: [],
+  },
+  {
+    id: 3,
+    title: "Drink 2L of water",
+    note: "One glass at a time",
+    icon: "💧",
+    color: "#6dadda",
+    completionDates: [],
+  },
+  {
+    id: 4,
+    title: "Phone-free morning",
+    note: "First 30 minutes",
+    icon: "🌿",
+    color: "#7fa98a",
+    completionDates: [],
+  },
+];
+
+const SAMPLE_TASKS = [
+  {
+    id: 1,
+    title: "Prepare presentation",
+    time: "10:30",
+    tag: "Work",
+    done: false,
+  },
+  {
+    id: 2,
+    title: "Pick up parcel",
+    time: "13:00",
+    tag: "Personal",
+    done: false,
+  },
+  {
+    id: 3,
+    title: "Buy groceries for dinner",
+    time: "17:30",
+    tag: "Personal",
+    done: false,
+  },
+  { id: 4, title: "Reply to a message", time: "", tag: "Work", done: true },
+];
+
+const DEFAULT_SETTINGS = { weekStarts: "Monday", dark: true };
+const DEFAULT_TAGS = ["Work", "Personal"];
+
+function readLocalSetting(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** App owns application state and composes focused, presentational components. */
+export default function App() {
+  const [habits, setHabits] = useState(() =>
+    PlannerStorage.load("rhythm-habits", SAMPLE_HABITS, Habit),
+  );
+  const [tasks, setTasks] = useState(() =>
+    PlannerStorage.load("rhythm-tasks", SAMPLE_TASKS, Task),
+  );
+  const [taskTags, setTaskTags] = useState(() => [
+    ...new Set([...DEFAULT_TAGS, ...readLocalSetting("rhythm-task-tags", [])]),
+  ]);
+  const [settings, setSettings] = useState(() =>
+    readLocalSetting("rhythm-settings", DEFAULT_SETTINGS),
+  );
+
+  const [activePage, setActivePage] = useState("Overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [viewedDate, setViewedDate] = useState(() => new Date());
+  const [taskFilter, setTaskFilter] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchClosing, setSearchClosing] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+
+  const [modal, setModal] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [draftDescription, setDraftDescription] = useState("");
+  const [draftHabitIcon, setDraftHabitIcon] = useState("✨");
+  const [draftTime, setDraftTime] = useState("");
+  const [draftTag, setDraftTag] = useState("Personal");
+  const [creatingTag, setCreatingTag] = useState(false);
+  const [newTag, setNewTag] = useState("");
+
+  // Keep the mobile drawer modal-like: Escape closes it and the page cannot scroll behind it.
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    }
+
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
+
+  // PlannerStorage is the single persistence boundary for habits and tasks.
+  useEffect(() => PlannerStorage.save("rhythm-habits", habits), [habits]);
+  useEffect(() => PlannerStorage.save("rhythm-tasks", tasks), [tasks]);
+  useEffect(
+    () => PlannerStorage.save("rhythm-task-tags", taskTags),
+    [taskTags],
+  );
+  useEffect(() => {
+    localStorage.setItem("rhythm-settings", JSON.stringify(settings));
+    document.documentElement.dataset.theme = settings.dark ? "dark" : "light";
+  }, [settings]);
+
+  // Older tasks may have tags that were not yet saved in the tag collection.
+  useEffect(() => {
+    const knownTags = new Set(taskTags.map((tag) => tag.toLowerCase()));
+    const missingTags = tasks
+      .map((task) => task.tag)
+      .filter((tag) => tag && !knownTags.has(tag.toLowerCase()));
+    if (missingTags.length) {
+      setTaskTags((currentTags) => [...currentTags, ...new Set(missingTags)]);
+    }
+  }, [tasks]);
+
+  const today = new Date();
+  const weekDates = getWeekDates(viewedDate, settings.weekStarts);
+  const weekdayLabels = weekDates.map((day) =>
+    new Intl.DateTimeFormat("en-US", { weekday: "short" })
+      .format(day)
+      .toUpperCase(),
+  );
+  const todayIndex = weekDates.findIndex(
+    (day) => day.toDateString() === today.toDateString(),
+  );
+  const completedHabits = habits.filter((habit) =>
+    habit.isCompleteOn(today),
+  ).length;
+  const completedTasks = tasks.filter((task) => task.done).length;
+  const totalItems = habits.length + tasks.length;
+  const progress = totalItems
+    ? Math.round(((completedHabits + completedTasks) / totalItems) * 100)
+    : 0;
+  const bestStreak = Math.max(0, ...habits.map((habit) => habit.getStreak()));
+  const dateLabel = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(today);
+  const visibleTasks = useMemo(() => {
+    const normalizedQuery = searchQuery.toLowerCase();
+    return tasks.filter((task) => {
+      const matchesFilter =
+        taskFilter === "All" ||
+        (taskFilter === "Completed" ? task.done : !task.done);
+      return (
+        matchesFilter && task.title.toLowerCase().includes(normalizedQuery)
+      );
+    });
+  }, [tasks, taskFilter, searchQuery]);
+
+  function showToast(message) {
+    setToastMessage(message);
+    window.clearTimeout(showToast.timeoutId);
+    showToast.timeoutId = window.setTimeout(() => setToastMessage(""), 2200);
+  }
+
+  function navigateTo(page) {
+    setActivePage(page);
+    setMobileMenuOpen(false);
+  }
+
+  function closeSearch() {
+    if (!searchOpen || searchClosing) return;
+    setSearchClosing(true);
+    window.setTimeout(() => {
+      setSearchOpen(false);
+      setSearchClosing(false);
+      setSearchQuery("");
+    }, 190);
+  }
+
+  function toggleSearch() {
+    if (searchOpen) {
+      closeSearch();
+      return;
+    }
+    setSearchClosing(false);
+    setSearchOpen(true);
+  }
+
+  function openHabitEditor(habit = null) {
+    setDraftTitle(habit?.title ?? "");
+    setDraftDescription(habit?.note ?? "");
+    setDraftHabitIcon(habit?.icon ?? "✨");
+    setEditingId(habit?.id ?? null);
+    setModal(habit ? "edit-habit" : "habit");
+  }
+
+  function openTaskEditor(task = null) {
+    setDraftTitle(task?.title ?? "");
+    setDraftTime(task?.time ?? "");
+    setDraftTag(task?.tag ?? "Personal");
+    setCreatingTag(false);
+    setNewTag("");
+    setEditingId(task?.id ?? null);
+    setModal(task ? "edit-task" : "task");
+  }
+
+  function closeEditor() {
+    setModal("");
+    setEditingId(null);
+  }
+
+  function saveItem() {
+    const title = draftTitle.trim();
+    if (!title) return;
+
+    const isHabit = modal.endsWith("habit");
+    const isEditing = modal.startsWith("edit-");
+
+    if (isHabit) {
+      const note = draftDescription.trim();
+      const icon = draftHabitIcon.trim() || "✨";
+      if (isEditing) {
+        setHabits((items) =>
+          items.map((habit) =>
+            habit.id === editingId
+              ? new Habit({ ...habit, title, note, icon })
+              : habit,
+          ),
+        );
+      } else {
+        setHabits((items) => [
+          ...items,
+          new Habit({
+            id: Date.now(),
+            title,
+            note,
+            icon,
+            color: "#8fae8c",
+            completionDates: [],
+          }),
+        ]);
+      }
+    } else {
+      const tag = creatingTag ? newTag.trim() : draftTag;
+      if (!tag) return;
+
+      if (isEditing) {
+        setTasks((items) =>
+          items.map((task) =>
+            task.id === editingId
+              ? new Task({ ...task, title, time: draftTime, tag })
+              : task,
+          ),
+        );
+      } else {
+        setTasks((items) => [
+          ...items,
+          new Task({
+            id: Date.now(),
+            title,
+            time: draftTime,
+            tag,
+            done: false,
+          }),
+        ]);
+      }
+      setTaskTags((tags) =>
+        tags.some(
+          (existingTag) => existingTag.toLowerCase() === tag.toLowerCase(),
+        )
+          ? tags
+          : [...tags, tag],
+      );
+    }
+
+    showToast(
+      `${isHabit ? "Habit" : "Task"} ${isEditing ? "updated" : "added"}`,
+    );
+    setDraftTitle("");
+    setDraftDescription("");
+    setDraftTime("");
+    setDraftTag("Personal");
+    setCreatingTag(false);
+    setNewTag("");
+    closeEditor();
+  }
+
+  function exportData() {
+    const backup = new Blob(
+      [JSON.stringify({ habits, tasks, taskTags, settings }, null, 2)],
+      {
+        type: "application/json",
+      },
+    );
+    const downloadUrl = URL.createObjectURL(backup);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = "rhythm-backup.json";
+    link.click();
+    URL.revokeObjectURL(downloadUrl);
+    showToast("Backup downloaded");
+  }
+
+  function resetPlanner() {
+    setHabits(SAMPLE_HABITS.map((habit) => new Habit(habit)));
+    setTasks(SAMPLE_TASKS.map((task) => new Task(task)));
+    setTaskTags(DEFAULT_TAGS);
+    setSettings(DEFAULT_SETTINGS);
+    setModal("");
+    showToast("Planner reset");
+  }
+
+  function toggleHabitCompletion(habitToUpdate, day) {
+    setHabits((items) =>
+      items.map((habit) =>
+        habit.id === habitToUpdate.id ? habit.toggleCompletion(day) : habit,
+      ),
+    );
+  }
+
+  function toggleTaskCompletion(taskToUpdate) {
+    setTasks((items) =>
+      items.map((task) =>
+        task.id === taskToUpdate.id ? task.toggleComplete() : task,
+      ),
+    );
+  }
+
+  function changeWeek(offset) {
+    if (offset === 0) {
+      setViewedDate(new Date());
+      return;
+    }
+    setViewedDate((currentDate) => {
+      const nextDate = new Date(currentDate);
+      nextDate.setDate(nextDate.getDate() + offset * 7);
+      return nextDate;
+    });
+  }
+
+  const isEditorOpen = ["habit", "task", "edit-habit", "edit-task"].includes(
+    modal,
+  );
+  const pageTitle =
+    activePage === "Overview" ? "Your day, at a glance" : activePage;
+
+  return (
+    <div className="app-shell">
+      {mobileMenuOpen && (
+        <button
+          className="mobile-drawer-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+      <Sidebar
+        activePage={activePage}
+        onNavigate={navigateTo}
+        taskCount={tasks.filter((task) => !task.done).length}
+        isOpen={mobileMenuOpen}
+      />
+      <main className="main-area">
+        <TopBar
+          activePage={activePage}
+          isMenuOpen={mobileMenuOpen}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+          isSearchOpen={searchOpen}
+          isSearchClosing={searchClosing}
+          onToggleSearch={toggleSearch}
+          onCloseSearch={closeSearch}
+        />
+        <div className="content">
+          <WelcomeHeader dateLabel={dateLabel} title={pageTitle} />
+          {activePage === "Settings" ? (
+            <SettingsPanel
+              settings={settings}
+              onSettingsChange={setSettings}
+              onExport={exportData}
+              onReset={() => setModal("reset")}
+            />
+          ) : (
+            <>
+              <ProgressCards
+                progress={progress}
+                completedHabits={completedHabits}
+                totalHabits={habits.length}
+                completedTasks={completedTasks}
+                totalTasks={tasks.length}
+                bestStreak={bestStreak}
+              />
+              <section className="dashboard-grid">
+                <HabitsPanel
+                  habits={habits}
+                  weekDates={weekDates}
+                  weekdayLabels={weekdayLabels}
+                  todayIndex={todayIndex}
+                  onChangeWeek={changeWeek}
+                  onToggleHabit={toggleHabitCompletion}
+                  onEditHabit={openHabitEditor}
+                  onDeleteHabit={(habit) => {
+                    setHabits((items) =>
+                      items.filter((item) => item.id !== habit.id),
+                    );
+                    showToast("Habit deleted");
+                  }}
+                  onAddHabit={() => openHabitEditor()}
+                />
+                <TasksPanel
+                  tasks={tasks}
+                  visibleTasks={visibleTasks}
+                  filter={taskFilter}
+                  onFilterChange={setTaskFilter}
+                  onToggleTask={toggleTaskCompletion}
+                  onEditTask={openTaskEditor}
+                  onDeleteTask={(task) => {
+                    setTasks((items) =>
+                      items.filter((item) => item.id !== task.id),
+                    );
+                    showToast("Task deleted");
+                  }}
+                  onClearCompleted={() => {
+                    setTasks((items) => items.filter((item) => !item.done));
+                    showToast("Completed tasks cleared");
+                  }}
+                  onAddTask={() => openTaskEditor()}
+                />
+              </section>
+            </>
+          )}
+        </div>
+      </main>
+      {isEditorOpen && (
+        <ItemEditor
+          modal={modal}
+          draft={draftTitle}
+          draftNote={draftDescription}
+          habitIcon={draftHabitIcon}
+          draftTime={draftTime}
+          draftTag={draftTag}
+          taskTags={taskTags}
+          creatingTag={creatingTag}
+          newTag={newTag}
+          onDraftChange={setDraftTitle}
+          onNoteChange={setDraftDescription}
+          onHabitIconChange={setDraftHabitIcon}
+          onTimeChange={setDraftTime}
+          onTagChange={(value) => {
+            setCreatingTag(value === "__new_tag__");
+            if (value !== "__new_tag__") setDraftTag(value);
+          }}
+          onNewTagChange={setNewTag}
+          onSave={saveItem}
+          onClose={closeEditor}
+        />
+      )}
+      {modal === "reset" && (
+        <ResetConfirmation
+          onConfirm={resetPlanner}
+          onCancel={() => setModal("")}
+        />
+      )}
+      <Toast message={toastMessage} />
+    </div>
+  );
+}
