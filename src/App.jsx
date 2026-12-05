@@ -335,6 +335,87 @@ export default function App() {
     showToast("Backup downloaded");
   }
 
+  async function importData(file) {
+    try {
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("Backup file is too large");
+      }
+
+      const backup = JSON.parse(await file.text());
+      if (
+        !backup ||
+        typeof backup !== "object" ||
+        !Array.isArray(backup.habits) ||
+        !Array.isArray(backup.tasks)
+      ) {
+        throw new Error("Invalid backup format");
+      }
+
+      const importedHabits = backup.habits.map((item, index) => {
+        if (!item || typeof item !== "object" || typeof item.title !== "string" || !item.title.trim()) {
+          throw new Error("Invalid habit in backup");
+        }
+
+        return new Habit({
+          id: item.id ?? `imported-habit-${index}`,
+          title: item.title.trim().slice(0, 80),
+          note: typeof item.note === "string" ? item.note.slice(0, 100) : "",
+          icon: typeof item.icon === "string" && item.icon ? item.icon.slice(0, 8) : "✨",
+          color: typeof item.color === "string" && /^#[\da-f]{6}$/i.test(item.color)
+            ? item.color
+            : "#8fae8c",
+          completionDates: Array.isArray(item.completionDates)
+            ? item.completionDates.filter((date) => typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date))
+            : [],
+        });
+      });
+
+      const importedTasks = backup.tasks.map((item, index) => {
+        if (!item || typeof item !== "object" || typeof item.title !== "string" || !item.title.trim()) {
+          throw new Error("Invalid task in backup");
+        }
+
+        return new Task({
+          id: item.id ?? `imported-task-${index}`,
+          title: item.title.trim().slice(0, 80),
+          time: typeof item.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(item.time)
+            ? item.time
+            : "",
+          tag: typeof item.tag === "string" && item.tag.trim() ? item.tag.trim().slice(0, 24) : "Personal",
+          done: item.done === true,
+        });
+      });
+
+      const importedTags = Array.isArray(backup.taskTags)
+        ? backup.taskTags.filter((tag) => typeof tag === "string" && tag.trim()).map((tag) => tag.trim().slice(0, 24))
+        : [];
+      const mergedTags = [...new Set([
+        ...DEFAULT_TAGS,
+        ...importedTags,
+        ...importedTasks.map((task) => task.tag),
+      ])];
+      const importedSettings = backup.settings && typeof backup.settings === "object"
+        ? backup.settings
+        : {};
+      const nextSettings = {
+        weekStarts: importedSettings.weekStarts === "Sunday" ? "Sunday" : "Monday",
+        dark: typeof importedSettings.dark === "boolean" ? importedSettings.dark : DEFAULT_SETTINGS.dark,
+      };
+
+      if (!window.confirm("Importing this backup will replace your current habits, tasks, tags, and settings. Continue?")) {
+        return;
+      }
+
+      setHabits(importedHabits);
+      setTasks(importedTasks);
+      setTaskTags(mergedTags);
+      setSettings(nextSettings);
+      showToast("Backup imported");
+    } catch {
+      showToast("Could not import this backup file");
+    }
+  }
+
   function resetPlanner() {
     setHabits(SAMPLE_HABITS.map((habit) => new Habit(habit)));
     setTasks(SAMPLE_TASKS.map((task) => new Task(task)));
@@ -411,6 +492,7 @@ export default function App() {
               settings={settings}
               onSettingsChange={setSettings}
               onExport={exportData}
+              onImport={importData}
               onReset={() => setModal("reset")}
             />
           ) : (

@@ -1,11 +1,15 @@
-import { Download, Moon, RotateCcw, Sun } from "lucide-react";
+import { useRef } from "react";
+import { Download, Moon, RotateCcw, Sun, Upload } from "lucide-react";
 
 export function SettingsPanel({
   settings,
   onSettingsChange,
   onExport,
+  onImport,
   onReset,
 }) {
+  const importInput = useRef(null);
+
   return (
     <section className="panel settings-panel">
       <div className="panel-head">
@@ -44,14 +48,34 @@ export function SettingsPanel({
           {settings.dark ? "Light mode" : "Dark mode"}
         </button>
       </div>
-      <div className="setting-row">
+      <div className="setting-row backup-setting-row">
         <div>
           <b>Back up your data</b>
-          <small>Download habits, tasks, and preferences</small>
+          <small>Import or download your habits, tasks, and preferences</small>
         </div>
-        <button className="secondary-button" onClick={onExport}>
-          <Download size={16} /> Export
-        </button>
+        <div className="backup-actions">
+          <input
+            ref={importInput}
+            className="backup-file-input"
+            type="file"
+            accept=".json,application/json"
+            aria-label="Choose a Rhythm backup file"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) onImport(file);
+              event.target.value = "";
+            }}
+          />
+          <button
+            className="secondary-button"
+            onClick={() => importInput.current?.click()}
+          >
+            <Upload size={16} /> Import
+          </button>
+          <button className="secondary-button" onClick={onExport}>
+            <Download size={16} /> Export
+          </button>
+        </div>
       </div>
       <div className="setting-row">
         <div>

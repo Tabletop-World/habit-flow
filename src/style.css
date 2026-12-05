@@ -1046,6 +1046,16 @@ footer a {
 .secondary-button:hover {
   background: #f7f8f5;
 }
+.backup-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.backup-file-input {
+  display: none;
+}
 .modal input[type="time"] {
   margin-top: 9px;
 }
@@ -1138,6 +1148,18 @@ footer a {
   }
   .setting-row {
     gap: 8px;
+  }
+  .backup-setting-row {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 16px 0;
+  }
+  .backup-actions {
+    gap: 5px;
+  }
+  .backup-actions .secondary-button {
+    gap: 5px;
+    padding: 8px;
   }
   .setting-row small {
     max-width: 210px;
