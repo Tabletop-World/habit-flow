@@ -93,7 +93,7 @@ export function TasksPanel({
         )}
       </div>
       <button className="add-task" onClick={onAddTask}>
-        <Plus size={16} /> Add a task <span>↵</span>
+        <Plus size={16} /> Add a task
       </button>
     </section>
   );
