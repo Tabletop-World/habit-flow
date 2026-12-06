@@ -1,4 +1,4 @@
-export function WelcomeHeader({ dateLabel, title }) {
+export function WelcomeHeader({ dateLabel, title }: { dateLabel: string; title: string }) {
   return (
     <section className="welcome-row">
       <div>

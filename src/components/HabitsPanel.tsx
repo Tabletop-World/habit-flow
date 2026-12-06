@@ -8,6 +8,19 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import type { Habit } from "../models.ts";
+
+interface HabitsPanelProps {
+  habits: Habit[];
+  weekDates: Date[];
+  weekdayLabels: string[];
+  todayIndex: number;
+  onChangeWeek: (offset: number) => void;
+  onToggleHabit: (habit: Habit, day: Date) => void;
+  onEditHabit: (habit: Habit) => void;
+  onDeleteHabit: (habit: Habit) => void;
+  onAddHabit: () => void;
+}
 
 export function HabitsPanel({
   habits,
@@ -19,7 +32,7 @@ export function HabitsPanel({
   onEditHabit,
   onDeleteHabit,
   onAddHabit,
-}) {
+}: HabitsPanelProps) {
   return (
     <section className="panel habits-panel">
       <div className="panel-head">

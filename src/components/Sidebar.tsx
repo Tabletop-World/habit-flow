@@ -1,7 +1,13 @@
 import { Activity, LayoutDashboard, Settings2, Sparkles } from "lucide-react";
 
-export function Sidebar({ activePage, onNavigate, isOpen }) {
-  const links = [
+interface SidebarProps {
+  activePage: string;
+  onNavigate: (page: string) => void;
+  isOpen: boolean;
+}
+
+export function Sidebar({ activePage, onNavigate, isOpen }: SidebarProps) {
+  const links: [string, typeof LayoutDashboard][] = [
     ["Overview", LayoutDashboard],
     ["Settings", Settings2],
   ];

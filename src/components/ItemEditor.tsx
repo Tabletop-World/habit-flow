@@ -1,5 +1,25 @@
 import { Plus, X } from "lucide-react";
 
+interface ItemEditorProps {
+  modal: string;
+  draft: string;
+  draftNote: string;
+  habitIcon: string;
+  draftTime: string;
+  draftTag: string;
+  taskTags: string[];
+  creatingTag: boolean;
+  newTag: string;
+  onDraftChange: (value: string) => void;
+  onNoteChange: (value: string) => void;
+  onHabitIconChange: (value: string) => void;
+  onTimeChange: (value: string) => void;
+  onTagChange: (value: string) => void;
+  onNewTagChange: (value: string) => void;
+  onSave: () => void;
+  onClose: () => void;
+}
+
 export function ItemEditor({
   modal,
   draft,
@@ -18,7 +38,7 @@ export function ItemEditor({
   onNewTagChange,
   onSave,
   onClose,
-}) {
+}: ItemEditorProps) {
   const isHabit = modal.endsWith("habit");
   const isEditing = modal.startsWith("edit-");
   return (

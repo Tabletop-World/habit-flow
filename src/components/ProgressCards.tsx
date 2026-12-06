@@ -1,5 +1,14 @@
 import { Activity, CheckCheck, Flame, Target } from "lucide-react";
 
+interface ProgressCardsProps {
+  progress: number;
+  completedHabits: number;
+  totalHabits: number;
+  completedTasks: number;
+  totalTasks: number;
+  bestStreak: number;
+}
+
 export function ProgressCards({
   progress,
   completedHabits,
@@ -7,7 +16,7 @@ export function ProgressCards({
   completedTasks,
   totalTasks,
   bestStreak,
-}) {
+}: ProgressCardsProps) {
   return (
     <section className="stats-grid">
       <div className="stat-card progress-stat">

@@ -1,14 +1,27 @@
 import { useRef } from "react";
 import { Download, Moon, RotateCcw, Sun, Upload } from "lucide-react";
 
+interface Settings {
+  weekStarts: "Monday" | "Sunday";
+  dark: boolean;
+}
+
+interface SettingsPanelProps {
+  settings: Settings;
+  onSettingsChange: (settings: Settings) => void;
+  onExport: () => void;
+  onImport: (file: File) => void;
+  onReset: () => void;
+}
+
 export function SettingsPanel({
   settings,
   onSettingsChange,
   onExport,
   onImport,
   onReset,
-}) {
-  const importInput = useRef(null);
+}: SettingsPanelProps) {
+  const importInput = useRef<HTMLInputElement>(null);
 
   return (
     <section className="panel settings-panel">
@@ -26,7 +39,7 @@ export function SettingsPanel({
         <select
           value={settings.weekStarts}
           onChange={(event) =>
-            onSettingsChange({ ...settings, weekStarts: event.target.value })
+            onSettingsChange({ ...settings, weekStarts: event.target.value as Settings["weekStarts"] })
           }
         >
           <option>Monday</option>

@@ -1,6 +1,8 @@
 import { X } from "lucide-react";
 
-export function ResetConfirmation({ onConfirm, onCancel }) {
+interface ResetConfirmationProps { onConfirm: () => void; onCancel: () => void }
+
+export function ResetConfirmation({ onConfirm, onCancel }: ResetConfirmationProps) {
   return (
     <div className="modal-backdrop" onClick={onCancel}>
       <div className="modal" onClick={(event) => event.stopPropagation()}>

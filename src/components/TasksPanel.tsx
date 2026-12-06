@@ -1,4 +1,17 @@
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import type { Task } from "../models.ts";
+
+interface TasksPanelProps {
+  tasks: Task[];
+  visibleTasks: Task[];
+  filter: "All" | "Active" | "Completed";
+  onFilterChange: (filter: "All" | "Active" | "Completed") => void;
+  onToggleTask: (task: Task) => void;
+  onEditTask: (task: Task) => void;
+  onDeleteTask: (task: Task) => void;
+  onClearCompleted: () => void;
+  onAddTask: () => void;
+}
 
 export function TasksPanel({
   tasks,
@@ -10,7 +23,7 @@ export function TasksPanel({
   onDeleteTask,
   onClearCompleted,
   onAddTask,
-}) {
+}: TasksPanelProps) {
   const activeCount = tasks.filter((task) => !task.done).length;
   return (
     <section className="panel tasks-panel">
@@ -32,7 +45,7 @@ export function TasksPanel({
         </button>
       </div>
       <div className="task-filters">
-        {["All", "Active", "Completed"].map((option) => (
+        {(["All", "Active", "Completed"] as const).map((option) => (
           <button
             key={option}
             className={filter === option ? "active" : ""}

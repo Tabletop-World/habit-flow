@@ -1,5 +1,17 @@
 import { Menu, Search, ChevronRight } from "lucide-react";
 
+interface TopBarProps {
+  activePage: string;
+  isMenuOpen: boolean;
+  onOpenMenu: () => void;
+  query: string;
+  onQueryChange: (query: string) => void;
+  isSearchOpen: boolean;
+  isSearchClosing: boolean;
+  onToggleSearch: () => void;
+  onCloseSearch: () => void;
+}
+
 export function TopBar({
   activePage,
   isMenuOpen,
@@ -10,7 +22,7 @@ export function TopBar({
   isSearchClosing,
   onToggleSearch,
   onCloseSearch,
-}) {
+}: TopBarProps) {
   return (
     <header className={`topbar ${isSearchOpen ? "search-active" : ""}`}>
       <button

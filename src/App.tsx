@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
-import { Habit, Task, PlannerStorage, getWeekDates } from "./models.js";
-import { HabitsPanel } from "./components/HabitsPanel.jsx";
-import { ItemEditor } from "./components/ItemEditor.jsx";
-import { ProgressCards } from "./components/ProgressCards.jsx";
-import { ResetConfirmation } from "./components/ResetConfirmation.jsx";
-import { Sidebar } from "./components/Sidebar.jsx";
-import { SettingsPanel } from "./components/SettingsPanel.jsx";
-import { TasksPanel } from "./components/TasksPanel.jsx";
-import { Toast } from "./components/Toast.jsx";
-import { TopBar } from "./components/TopBar.jsx";
-import { WelcomeHeader } from "./components/WelcomeHeader.jsx";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Habit, Task, PlannerStorage, getWeekDates, type TaskData, type WeekStartsOn } from "./models.ts";
+import { HabitsPanel } from "./components/HabitsPanel.tsx";
+import { ItemEditor } from "./components/ItemEditor.tsx";
+import { ProgressCards } from "./components/ProgressCards.tsx";
+import { ResetConfirmation } from "./components/ResetConfirmation.tsx";
+import { Sidebar } from "./components/Sidebar.tsx";
+import { SettingsPanel } from "./components/SettingsPanel.tsx";
+import { TasksPanel } from "./components/TasksPanel.tsx";
+import { Toast } from "./components/Toast.tsx";
+import { TopBar } from "./components/TopBar.tsx";
+import { WelcomeHeader } from "./components/WelcomeHeader.tsx";
 const SAMPLE_HABITS = [
   {
     id: 1,
@@ -45,7 +45,7 @@ const SAMPLE_HABITS = [
   },
 ];
 
-const SAMPLE_TASKS = [
+const SAMPLE_TASKS: TaskData[] = [
   {
     id: 1,
     title: "Prepare presentation",
@@ -70,12 +70,15 @@ const SAMPLE_TASKS = [
   { id: 4, title: "Reply to a message", time: "", tag: "Work", done: true },
 ];
 
-const DEFAULT_SETTINGS = { weekStarts: "Monday", dark: true };
+const DEFAULT_SETTINGS: { weekStarts: WeekStartsOn; dark: boolean } = {
+  weekStarts: "Monday",
+  dark: true,
+};
 const DEFAULT_TAGS = ["Work", "Personal"];
 
-function readLocalSetting(key, fallback) {
+function readLocalSetting<T>(key: string, fallback: T): T {
   try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+    return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;
   } catch {
     return fallback;
   }
@@ -83,23 +86,23 @@ function readLocalSetting(key, fallback) {
 
 /** App owns application state and composes focused, presentational components. */
 export default function App() {
-  const [habits, setHabits] = useState(() =>
+  const [habits, setHabits] = useState<Habit[]>(() =>
     PlannerStorage.load("rhythm-habits", SAMPLE_HABITS, Habit),
   );
-  const [tasks, setTasks] = useState(() =>
+  const [tasks, setTasks] = useState<Task[]>(() =>
     PlannerStorage.load("rhythm-tasks", SAMPLE_TASKS, Task),
   );
   const [taskTags, setTaskTags] = useState(() => [
     ...new Set([...DEFAULT_TAGS, ...readLocalSetting("rhythm-task-tags", [])]),
   ]);
-  const [settings, setSettings] = useState(() =>
+  const [settings, setSettings] = useState<{ weekStarts: "Monday" | "Sunday"; dark: boolean }>(() =>
     readLocalSetting("rhythm-settings", DEFAULT_SETTINGS),
   );
 
   const [activePage, setActivePage] = useState("Overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [viewedDate, setViewedDate] = useState(() => new Date());
-  const [taskFilter, setTaskFilter] = useState("All");
+  const [taskFilter, setTaskFilter] = useState<"All" | "Active" | "Completed">("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchClosing, setSearchClosing] = useState(false);
@@ -190,10 +193,11 @@ export default function App() {
     });
   }, [tasks, taskFilter, searchQuery]);
 
-  function showToast(message) {
+  const toastTimeout = useRef<number | undefined>(undefined);
+  function showToast(message: string) {
     setToastMessage(message);
-    window.clearTimeout(showToast.timeoutId);
-    showToast.timeoutId = window.setTimeout(() => setToastMessage(""), 2200);
+    window.clearTimeout(toastTimeout.current);
+    toastTimeout.current = window.setTimeout(() => setToastMessage(""), 2200);
   }
 
   function navigateTo(page) {
@@ -220,7 +224,7 @@ export default function App() {
     setSearchOpen(true);
   }
 
-  function openHabitEditor(habit = null) {
+  function openHabitEditor(habit: Habit | null = null) {
     setDraftTitle(habit?.title ?? "");
     setDraftDescription(habit?.note ?? "");
     setDraftHabitIcon(habit?.icon ?? "✨");
@@ -228,7 +232,7 @@ export default function App() {
     setModal(habit ? "edit-habit" : "habit");
   }
 
-  function openTaskEditor(task = null) {
+  function openTaskEditor(task: Task | null = null) {
     setDraftTitle(task?.title ?? "");
     setDraftTime(task?.time ?? "");
     setDraftTag(task?.tag ?? "Personal");
@@ -398,7 +402,7 @@ export default function App() {
         ? backup.settings
         : {};
       const nextSettings = {
-        weekStarts: importedSettings.weekStarts === "Sunday" ? "Sunday" : "Monday",
+        weekStarts: (importedSettings.weekStarts === "Sunday" ? "Sunday" : "Monday") as WeekStartsOn,
         dark: typeof importedSettings.dark === "boolean" ? importedSettings.dark : DEFAULT_SETTINGS.dark,
       };
 
