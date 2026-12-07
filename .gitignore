@@ -3,3 +3,13 @@ dist/
 build/
 .vscode/
 .idea/
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# SQLite database files
+server/prisma/*.db
+server/prisma/*.db-journal
+server/prisma/*.db-wal
+server/prisma/*.db-shm

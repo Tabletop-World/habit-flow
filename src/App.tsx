@@ -10,6 +10,15 @@ import { TasksPanel } from "./components/TasksPanel.tsx";
 import { Toast } from "./components/Toast.tsx";
 import { TopBar } from "./components/TopBar.tsx";
 import { WelcomeHeader } from "./components/WelcomeHeader.tsx";
+import { useCallback } from "react";
+
+const TOKEN_KEY = "rhythm-token";
+async function api(path: string, init: RequestInit = {}) {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const response = await fetch(`/api${path}`, { ...init, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers } });
+  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error ?? "Request failed");
+  return response.status === 204 ? null : response.json();
+}
 const SAMPLE_HABITS = [
   {
     id: 1,
@@ -86,6 +95,13 @@ function readLocalSetting<T>(key: string, fallback: T): T {
 
 /** App owns application state and composes focused, presentational components. */
 export default function App() {
+  const [user, setUser] = useState<{id:string;email:string}|null>(null);
+  const [authMode, setAuthMode] = useState<"login"|"register">("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [ready, setReady] = useState(false);
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [habits, setHabits] = useState<Habit[]>(() =>
     PlannerStorage.load("rhythm-habits", SAMPLE_HABITS, Habit),
   );
@@ -134,9 +150,21 @@ export default function App() {
     };
   }, [mobileMenuOpen]);
 
-  // PlannerStorage is the single persistence boundary for habits and tasks.
-  useEffect(() => PlannerStorage.save("rhythm-habits", habits), [habits]);
-  useEffect(() => PlannerStorage.save("rhythm-tasks", tasks), [tasks]);
+  useEffect(() => {
+    let active = true;
+    if (!token) { setUser(null); setReady(true); return; }
+    Promise.all([api("/auth/me"), api("/habits"), api("/tasks")]).then(([me, remoteHabits, remoteTasks]) => {
+      if (!active) return;
+      setUser(me); setHabits(remoteHabits.map((h) => new Habit(h))); setTasks(remoteTasks.map((t) => new Task(t))); setReady(true);
+    }).catch(() => { localStorage.removeItem(TOKEN_KEY); setToken(null); setReady(true); });
+    return () => { active = false; };
+  }, [token]);
+  const syncData = useCallback(async () => {
+    if (!token || !ready || !user) return;
+    try { await api("/sync/import", { method: "POST", body: JSON.stringify({ habits, tasks }) }); }
+    catch { showToast("Could not save your changes"); }
+  }, [token, ready, user, habits, tasks]);
+  useEffect(() => { void syncData(); }, [syncData]);
   useEffect(
     () => PlannerStorage.save("rhythm-task-tags", taskTags),
     [taskTags],
@@ -145,6 +173,16 @@ export default function App() {
     localStorage.setItem("rhythm-settings", JSON.stringify(settings));
     document.documentElement.dataset.theme = settings.dark ? "dark" : "light";
   }, [settings]);
+
+  async function submitAuth(event: React.FormEvent) {
+    event.preventDefault(); setAuthError("");
+    try {
+      const result = await api(`/auth/${authMode === "register" ? "register" : "login"}`, { method: "POST", body: JSON.stringify({ email: authEmail, password: authPassword }) });
+      localStorage.setItem(TOKEN_KEY, result.token);
+      if (authMode === "register") await fetch("/api/sync/import", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${result.token}` }, body: JSON.stringify({ habits, tasks }) });
+      setUser(result.user); setToken(result.token); setReady(false);
+    } catch (error) { setAuthError(error instanceof Error ? error.message : "Unable to sign in"); }
+  }
 
   // Older tasks may have tags that were not yet saved in the tag collection.
   useEffect(() => {
@@ -463,6 +501,8 @@ export default function App() {
   const pageTitle =
     activePage === "Overview" ? "Your day, at a glance" : activePage;
 
+  if (!token || !ready || !user) return <div className="auth-screen"><form className="auth-card" onSubmit={submitAuth}><span className="auth-mark">R</span><h1>{authMode === "login" ? "Welcome back" : "Create your account"}</h1><p>Sign in to keep your Rhythm planner in sync.</p><label>Email<input type="email" autoComplete="email" required value={authEmail} onChange={e=>setAuthEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete={authMode === "login" ? "current-password" : "new-password"} minLength={8} required value={authPassword} onChange={e=>setAuthPassword(e.target.value)}/></label>{authError&&<div className="auth-error">{authError}</div>}<button className="primary-button" type="submit">{authMode === "login" ? "Sign in" : "Create account"}</button><button className="auth-switch" type="button" onClick={()=>setAuthMode(authMode === "login" ? "register" : "login")}>{authMode === "login" ? "New to Rhythm? Create an account" : "Already have an account? Sign in"}</button></form></div>;
+
   return (
     <div className="app-shell">
       {mobileMenuOpen && (
@@ -489,6 +529,7 @@ export default function App() {
           onToggleSearch={toggleSearch}
           onCloseSearch={closeSearch}
         />
+        <button className="account-button" title={user.email} onClick={()=>{localStorage.removeItem(TOKEN_KEY);setToken(null);setReady(true);}}>Sign out</button>
         <div className="content">
           <WelcomeHeader dateLabel={dateLabel} title={pageTitle} />
           {activePage === "Settings" ? (

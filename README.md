@@ -1,45 +1,50 @@
 # Rhythm
 
-Rhythm is a lightweight habit and task planner for building consistent routines and keeping everyday work in one place. Track weekly habit check-ins and streaks, organize tasks with custom tags, and adjust the layout to fit your preferences.
+Rhythm is a React + TypeScript + Vite habit and task planner with an Express API, Prisma ORM, and SQLite persistence.
 
-## Features
+## Requirements
 
-- Track habit check-ins by date and calculate current streaks.
-- Add, edit, and delete habits. Habit descriptions are optional.
-- Add, edit, complete, and delete tasks with a time and a built-in or custom tag.
-- Search and filter tasks.
-- Browse weeks and choose whether the week starts on Monday or Sunday.
-- Use light or dark appearance and a compact layout.
-- Export planner data as a JSON backup or restore the sample data.
-- Save habits, tasks, tags, and preferences in browser local storage.
-- Use the responsive mobile navigation drawer on smaller screens.
+- Node.js 20 or newer
+- npm
 
-## Tech stack
+## Setup
 
-- React
-- Vite
-- Lucide React
-
-## Getting started
-
-Install a current version of Node.js, then run:
+Install frontend dependencies and configure the backend:
 
 ```bash
 npm install
+cd server
+npm install
+cp .env.example .env
+npx prisma generate
+npx prisma migrate dev --name init
+cd ..
+```
+
+On PowerShell, use `Copy-Item server/.env.example server/.env` instead of `cp`.
+Set a private, random `JWT_SECRET` in `server/.env` before deployment.
+
+## Development
+
+Start the API and frontend in separate terminals:
+
+```bash
+cd server && npm run dev
+```
+
+```bash
 npm run dev
 ```
 
-Vite prints a local URL in the terminal. Open that URL in your browser.
+Or run both from the root with `npm run dev:full`. Vite proxies `/api` requests to `http://localhost:3001`. The SQLite database is stored at `server/prisma/dev.db`.
 
-## Production build
+Register to create an account. When registering, Rhythm imports habits and tasks currently saved in this browser. Sign in from another browser to access your account data. JSON backup export/import remains available in Settings.
+
+## Build
 
 ```bash
 npm run build
-npm run preview
+cd server && npm run build
 ```
 
-`npm run build` creates the production files in `dist`. `npm run preview` serves that build locally.
-
-## Data and privacy
-
-Rhythm stores planner data in the current browser's local storage. Data stays in that browser unless you export it or clear the browser's site data. There is no account or cloud sync.
+Run migrations in a deployed environment with `npx prisma migrate deploy` from `server`.
