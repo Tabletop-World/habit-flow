@@ -121,25 +121,26 @@ app.post("/api/habits", auth, async (req: AuthedRequest, res) => {
     .status(201)
     .json({ ...h, completionDates: JSON.parse(h.completionDates) });
 });
-app.put("/api/habits/:id", auth, async (req: AuthedRequest, res) => {
+const updateHabit = async (req: AuthedRequest, res: Response) => {
   const p = habitInput.safeParse(req.body);
   if (!p.success)
     return res.status(400).json({ error: p.error.issues[0]?.message });
   const id = routeId(req.params.id);
   if (!id) return res.sendStatus(404);
-  const exists = await db.habit.findFirst({
+  const updated = await db.habit.updateMany({
     where: { id, userId: req.user!.id },
-  });
-  if (!exists) return res.sendStatus(404);
-  const h = await db.habit.update({
-    where: { id: exists.id },
     data: {
       ...p.data,
       completionDates: JSON.stringify(p.data.completionDates ?? []),
     },
   });
+  if (!updated.count) return res.sendStatus(404);
+  const h = await db.habit.findFirst({ where: { id, userId: req.user!.id } });
+  if (!h) return res.sendStatus(404);
   res.json({ ...h, completionDates: JSON.parse(h.completionDates) });
-});
+};
+app.put("/api/habits/:id", auth, updateHabit);
+app.patch("/api/habits/:id", auth, updateHabit);
 app.delete("/api/habits/:id", auth, async (req: AuthedRequest, res) => {
   const id = routeId(req.params.id);
   if (!id) return res.sendStatus(404);
@@ -159,18 +160,23 @@ app.post("/api/tasks", auth, async (req: AuthedRequest, res) => {
     .status(201)
     .json(await db.task.create({ data: { ...p.data, userId: req.user!.id } }));
 });
-app.put("/api/tasks/:id", auth, async (req: AuthedRequest, res) => {
+const updateTask = async (req: AuthedRequest, res: Response) => {
   const p = taskInput.safeParse(req.body);
   if (!p.success)
     return res.status(400).json({ error: p.error.issues[0]?.message });
   const id = routeId(req.params.id);
   if (!id) return res.sendStatus(404);
-  const exists = await db.task.findFirst({
+  const updated = await db.task.updateMany({
     where: { id, userId: req.user!.id },
+    data: p.data,
   });
-  if (!exists) return res.sendStatus(404);
-  res.json(await db.task.update({ where: { id: exists.id }, data: p.data }));
-});
+  if (!updated.count) return res.sendStatus(404);
+  const task = await db.task.findFirst({ where: { id, userId: req.user!.id } });
+  if (!task) return res.sendStatus(404);
+  res.json(task);
+};
+app.put("/api/tasks/:id", auth, updateTask);
+app.patch("/api/tasks/:id", auth, updateTask);
 app.delete("/api/tasks/:id", auth, async (req: AuthedRequest, res) => {
   const id = routeId(req.params.id);
   if (!id) return res.sendStatus(404);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Habit, Task, PlannerStorage, getWeekDates, type TaskData, type WeekStartsOn } from "./models.ts";
+import { Habit, Task, getWeekDates, type TaskData, type WeekStartsOn } from "./models.ts";
 import { HabitsPanel } from "./components/HabitsPanel.tsx";
 import { ItemEditor } from "./components/ItemEditor.tsx";
 import { ProgressCards } from "./components/ProgressCards.tsx";
@@ -13,6 +13,8 @@ import { WelcomeHeader } from "./components/WelcomeHeader.tsx";
 import { useCallback } from "react";
 
 const TOKEN_KEY = "rhythm-token";
+const GUEST_HABITS_KEY = "rhythm-habits";
+const GUEST_TASKS_KEY = "rhythm-tasks";
 async function api(path: string, init: RequestInit = {}) {
   const token = localStorage.getItem(TOKEN_KEY);
   const response = await fetch(`/api${path}`, { ...init, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers } });
@@ -93,6 +95,15 @@ function readLocalSetting<T>(key: string, fallback: T): T {
   }
 }
 
+function readGuestList<T>(key: string): T[] {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    return Array.isArray(data) ? data as T[] : [];
+  } catch {
+    return [];
+  }
+}
+
 /** App owns application state and composes focused, presentational components. */
 export default function App() {
   const [user, setUser] = useState<{id:string;email:string}|null>(null);
@@ -102,15 +113,9 @@ export default function App() {
   const [authError, setAuthError] = useState("");
   const [ready, setReady] = useState(false);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
-  const [habits, setHabits] = useState<Habit[]>(() =>
-    PlannerStorage.load("rhythm-habits", SAMPLE_HABITS, Habit),
-  );
-  const [tasks, setTasks] = useState<Task[]>(() =>
-    PlannerStorage.load("rhythm-tasks", SAMPLE_TASKS, Task),
-  );
-  const [taskTags, setTaskTags] = useState(() => [
-    ...new Set([...DEFAULT_TAGS, ...readLocalSetting("rhythm-task-tags", [])]),
-  ]);
+  const [habits, setHabits] = useState<Habit[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [taskTags, setTaskTags] = useState<string[]>(DEFAULT_TAGS);
   const [settings, setSettings] = useState<{ weekStarts: "Monday" | "Sunday"; dark: boolean }>(() =>
     readLocalSetting("rhythm-settings", DEFAULT_SETTINGS),
   );
@@ -165,27 +170,42 @@ export default function App() {
     catch { showToast("Could not save your changes"); }
   }, [token, ready, user, habits, tasks]);
   useEffect(() => { void syncData(); }, [syncData]);
-  useEffect(
-    () => PlannerStorage.save("rhythm-task-tags", taskTags),
-    [taskTags],
-  );
   useEffect(() => {
-    localStorage.setItem("rhythm-settings", JSON.stringify(settings));
+    if (user) localStorage.setItem("rhythm-settings", JSON.stringify(settings));
     document.documentElement.dataset.theme = settings.dark ? "dark" : "light";
-  }, [settings]);
+  }, [settings, user]);
 
   async function submitAuth(event: React.FormEvent) {
     event.preventDefault(); setAuthError("");
     try {
-      const result = await api(`/auth/${authMode === "register" ? "register" : "login"}`, { method: "POST", body: JSON.stringify({ email: authEmail, password: authPassword }) });
+      const registering = authMode === "register";
+      const result = await api(`/auth/${registering ? "register" : "login"}`, { method: "POST", body: JSON.stringify({ email: authEmail, password: authPassword }) });
       localStorage.setItem(TOKEN_KEY, result.token);
-      if (authMode === "register") await fetch("/api/sync/import", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${result.token}` }, body: JSON.stringify({ habits, tasks }) });
+      if (registering) {
+        const guestHabits = readGuestList(GUEST_HABITS_KEY);
+        const guestTasks = readGuestList(GUEST_TASKS_KEY);
+        if (guestHabits.length || guestTasks.length) {
+          const response = await fetch("/api/sync/import", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${result.token}` }, body: JSON.stringify({ habits: guestHabits, tasks: guestTasks }) });
+          if (!response.ok) throw new Error("Account created, but guest data could not be imported. Sign in again to continue.");
+        }
+        localStorage.removeItem(GUEST_HABITS_KEY);
+        localStorage.removeItem(GUEST_TASKS_KEY);
+      }
       setUser(result.user); setToken(result.token); setReady(false);
     } catch (error) { setAuthError(error instanceof Error ? error.message : "Unable to sign in"); }
   }
 
   function signOut() {
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(GUEST_HABITS_KEY);
+    localStorage.removeItem(GUEST_TASKS_KEY);
+    localStorage.removeItem("rhythm-task-tags");
+    localStorage.removeItem("rhythm-settings");
+    setHabits([]);
+    setTasks([]);
+    setTaskTags(DEFAULT_TAGS);
+    setSettings(DEFAULT_SETTINGS);
+    setUser(null);
     setAuthMode("login");
     setAuthError("");
     setAuthPassword("");
