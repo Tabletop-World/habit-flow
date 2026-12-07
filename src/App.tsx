@@ -184,10 +184,10 @@ export default function App() {
       if (registering) {
         const guestHabits = readGuestList(GUEST_HABITS_KEY);
         const guestTasks = readGuestList(GUEST_TASKS_KEY);
-        if (guestHabits.length || guestTasks.length) {
-          const response = await fetch("/api/sync/import", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${result.token}` }, body: JSON.stringify({ habits: guestHabits, tasks: guestTasks }) });
-          if (!response.ok) throw new Error("Account created, but guest data could not be imported. Sign in again to continue.");
-        }
+        const importHabits = guestHabits.length ? guestHabits : SAMPLE_HABITS;
+        const importTasks = guestTasks.length ? guestTasks : SAMPLE_TASKS;
+        const response = await fetch("/api/sync/import", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${result.token}` }, body: JSON.stringify({ habits: importHabits, tasks: importTasks }) });
+        if (!response.ok) throw new Error("Account created, but starter data could not be imported. Sign in again to continue.");
         localStorage.removeItem(GUEST_HABITS_KEY);
         localStorage.removeItem(GUEST_TASKS_KEY);
       }
