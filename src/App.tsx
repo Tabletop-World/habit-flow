@@ -184,6 +184,15 @@ export default function App() {
     } catch (error) { setAuthError(error instanceof Error ? error.message : "Unable to sign in"); }
   }
 
+  function signOut() {
+    localStorage.removeItem(TOKEN_KEY);
+    setAuthMode("login");
+    setAuthError("");
+    setAuthPassword("");
+    setToken(null);
+    setReady(true);
+  }
+
   // Older tasks may have tags that were not yet saved in the tag collection.
   useEffect(() => {
     const knownTags = new Set(taskTags.map((tag) => tag.toLowerCase()));
@@ -529,7 +538,6 @@ export default function App() {
           onToggleSearch={toggleSearch}
           onCloseSearch={closeSearch}
         />
-        <button className="account-button" title={user.email} onClick={()=>{localStorage.removeItem(TOKEN_KEY);setToken(null);setReady(true);}}>Sign out</button>
         <div className="content">
           <WelcomeHeader dateLabel={dateLabel} title={pageTitle} />
           {activePage === "Settings" ? (
@@ -539,6 +547,8 @@ export default function App() {
               onExport={exportData}
               onImport={importData}
               onReset={() => setModal("reset")}
+              onSignOut={signOut}
+              accountEmail={user.email}
             />
           ) : (
             <>

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Download, Moon, RotateCcw, Sun, Upload } from "lucide-react";
+import { Download, LogOut, Moon, RotateCcw, Sun, Upload } from "lucide-react";
 
 interface Settings {
   weekStarts: "Monday" | "Sunday";
@@ -12,6 +12,8 @@ interface SettingsPanelProps {
   onExport: () => void;
   onImport: (file: File) => void;
   onReset: () => void;
+  onSignOut: () => void;
+  accountEmail: string;
 }
 
 export function SettingsPanel({
@@ -20,6 +22,8 @@ export function SettingsPanel({
   onExport,
   onImport,
   onReset,
+  onSignOut,
+  accountEmail,
 }: SettingsPanelProps) {
   const importInput = useRef<HTMLInputElement>(null);
 
@@ -30,6 +34,15 @@ export function SettingsPanel({
           <h2>Settings</h2>
           <p>Make your planner work for you</p>
         </div>
+      </div>
+      <div className="setting-row">
+        <div>
+          <b>Account</b>
+          <small>{accountEmail}</small>
+        </div>
+        <button className="secondary-button" onClick={onSignOut}>
+          <LogOut size={16} /> Sign out
+        </button>
       </div>
       <div className="setting-row">
         <div>
