@@ -1,50 +1,107 @@
 # Rhythm
 
-Rhythm is a React + TypeScript + Vite habit and task planner with an Express API, Prisma ORM, and SQLite persistence.
+Rhythm is a habit and task planner built with React, TypeScript, and Vite. Its Express API uses Prisma and SQLite to store account-scoped habits and tasks.
+
+## Tech Stack
+
+Frontend: React, TypeScript, Vite
+
+Backend: Node.js, Express, Prisma, SQLite, Zod, JWT
+
+## Features
+
+- Register and sign in with email and password.
+- Create, edit, complete, and delete habits and tasks.
+- Keep habit check-ins and tasks isolated to the signed-in account.
+- Export and import a JSON backup from Settings.
+- Choose the week start day and light or dark appearance.
+- Use responsive desktop and mobile layouts.
 
 ## Requirements
 
 - Node.js 20 or newer
 - npm
 
-## Setup
+## Install and configure
 
-Install frontend dependencies and configure the backend:
+From the project root, install both frontend and backend dependencies:
 
 ```bash
 npm install
+npm --prefix server install
+```
+
+Create the backend environment file and initialize SQLite and Prisma:
+
+```bash
 cd server
-npm install
 cp .env.example .env
 npx prisma generate
 npx prisma migrate dev --name init
 cd ..
 ```
 
-On PowerShell, use `Copy-Item server/.env.example server/.env` instead of `cp`.
-Set a private, random `JWT_SECRET` in `server/.env` before deployment.
+In PowerShell, replace the `cp` command with `Copy-Item .env.example .env` while in the `server` directory.
 
-## Development
+Set a long, random `JWT_SECRET` in `server/.env` before exposing the API beyond local development. The example file uses a placeholder secret. The default database URL creates `server/prisma/dev.db`; no separate database service is needed.
 
-Start the API and frontend in separate terminals:
+## Run locally
+
+Start the frontend and API together from the project root:
 
 ```bash
-cd server && npm run dev
+npm run dev:full
 ```
 
+Or run them in separate terminals:
+
 ```bash
+# Terminal 1
+npm --prefix server run dev
+
+# Terminal 2
 npm run dev
 ```
 
-Or run both from the root with `npm run dev:full`. Vite proxies `/api` requests to `http://localhost:3001`. The SQLite database is stored at `server/prisma/dev.db`.
+Open the Vite URL shown in the terminal (usually `http://localhost:5173`). Vite proxies `/api` requests to the backend at `http://localhost:3001`.
 
-Register to create an account. When registering, Rhythm imports habits and tasks currently saved in this browser. Sign in from another browser to access your account data. JSON backup export/import remains available in Settings.
+Create an account to begin. If this browser has legacy guest habits or tasks, registration imports them into the new account and then removes those guest storage entries. Signing out clears account data from the in-memory app state and removes the legacy guest keys. Logging in fetches habits and tasks from that account's API data.
 
-## Build
+## API
+
+All planner and account-detail routes require a bearer token, except registration and login.
+
+| Method                   | Route                | Purpose                                                           |
+| ------------------------ | -------------------- | ----------------------------------------------------------------- |
+| `POST`                   | `/api/auth/register` | Create an account and return a token                              |
+| `POST`                   | `/api/auth/login`    | Sign in and return a token                                        |
+| `GET`                    | `/api/auth/me`       | Get the current account                                           |
+| `GET`, `POST`            | `/api/habits`        | List or create habits                                             |
+| `PUT`, `PATCH`, `DELETE` | `/api/habits/:id`    | Update or delete a habit                                          |
+| `GET`, `POST`            | `/api/tasks`         | List or create tasks                                              |
+| `PUT`, `PATCH`, `DELETE` | `/api/tasks/:id`     | Update or delete a task                                           |
+| `POST`                   | `/api/sync/import`   | Replace the current account's habits and tasks with imported data |
+
+Request bodies are validated with Zod. Passwords are hashed with bcryptjs, and JWTs are used for API authentication.
+
+## Build and production
+
+Build the frontend and check backend TypeScript:
 
 ```bash
 npm run build
-cd server && npm run build
+cd server
+npx tsc --noEmit
 ```
 
-Run migrations in a deployed environment with `npx prisma migrate deploy` from `server`.
+Apply committed migrations in a deployed environment from `server`:
+
+```bash
+npx prisma migrate deploy
+```
+
+The frontend production bundle is written to `dist`. The backend listens on `PORT` (default `3001`); set `CLIENT_ORIGIN`, `DATABASE_URL`, and a secure `JWT_SECRET` for the deployment environment.
+
+## Data storage
+
+Habits and tasks are stored in SQLite and associated with the account that owns them. Week-start and appearance preferences are stored in this browser. Use Settings to export a JSON backup before moving data manually between accounts or environments.
