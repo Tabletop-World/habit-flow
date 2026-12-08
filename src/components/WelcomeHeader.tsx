@@ -14,5 +14,3 @@ export function WelcomeHeader({ dateLabel, title }: { dateLabel: string; title: 
     </section>
   );
 }
-
-/** Daily totals are derived in App; this component only presents them. */
