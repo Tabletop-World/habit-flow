@@ -28,23 +28,23 @@ export function SettingsPanel({
   const importInput = useRef<HTMLInputElement>(null);
 
   return (
-    <section className="panel settings-panel">
-      <div className="panel-head">
+    <section className="panel panel--settings">
+      <div className="panel__head">
         <div>
-          <h2>Settings</h2>
-          <p>Make your planner work for you</p>
+          <h2 className="panel__title">Settings</h2>
+          <p className="panel__summary">Make your planner work for you</p>
         </div>
       </div>
-      <div className="setting-row">
+      <div className="settings__row">
         <div>
           <b>Account</b>
           <small>{accountEmail}</small>
         </div>
-        <button className="secondary-button" onClick={onSignOut}>
+        <button className="button button--secondary" onClick={onSignOut}>
           <LogOut size={16} /> Sign out
         </button>
       </div>
-      <div className="setting-row">
+      <div className="settings__row">
         <div>
           <b>Week starts on</b>
           <small>Choose the first day in your weekly view</small>
@@ -59,13 +59,13 @@ export function SettingsPanel({
           <option>Sunday</option>
         </select>
       </div>
-      <div className="setting-row">
+      <div className="settings__row">
         <div>
           <b>Appearance</b>
           <small>{settings.dark ? "Dark" : "Light"} theme</small>
         </div>
         <button
-          className="secondary-button"
+          className="button button--secondary"
           onClick={() =>
             onSettingsChange({ ...settings, dark: !settings.dark })
           }
@@ -74,15 +74,15 @@ export function SettingsPanel({
           {settings.dark ? "Light mode" : "Dark mode"}
         </button>
       </div>
-      <div className="setting-row backup-setting-row">
+      <div className="settings__row settings__row--backup">
         <div>
           <b>Back up your data</b>
           <small>Import or download your habits, tasks, and preferences</small>
         </div>
-        <div className="backup-actions">
+        <div className="settings__backup-actions">
           <input
             ref={importInput}
-            className="backup-file-input"
+            className="settings__file-input"
             type="file"
             accept=".json,application/json"
             aria-label="Choose a Rhythm backup file"
@@ -93,22 +93,22 @@ export function SettingsPanel({
             }}
           />
           <button
-            className="secondary-button"
+            className="button button--secondary"
             onClick={() => importInput.current?.click()}
           >
             <Upload size={16} /> Import
           </button>
-          <button className="secondary-button" onClick={onExport}>
+          <button className="button button--secondary" onClick={onExport}>
             <Download size={16} /> Export
           </button>
         </div>
       </div>
-      <div className="setting-row">
+      <div className="settings__row">
         <div>
           <b>Reset planner</b>
-          <small>Restore sample habits and tasks</small>
+          <small>Clear habits and tasks; restore default preferences</small>
         </div>
-        <button className="secondary-button" onClick={onReset}>
+        <button className="button button--secondary" onClick={onReset}>
           <RotateCcw size={16} /> Reset data
         </button>
       </div>

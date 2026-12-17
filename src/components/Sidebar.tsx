@@ -1,4 +1,4 @@
-import { Activity, LayoutDashboard, Settings2, Sparkles } from "lucide-react";
+import { Activity, LayoutDashboard, Settings2 } from "lucide-react";
 
 interface SidebarProps {
   activePage: string;
@@ -13,53 +13,37 @@ export function Sidebar({ activePage, onNavigate, isOpen }: SidebarProps) {
   ];
 
   return (
-    <aside className={`sidebar ${isOpen ? "mobile-open" : ""}`}>
+    <aside className={`sidebar ${isOpen ? "sidebar--open" : ""}`}>
       <a
-        className="brand"
+        className="sidebar__brand"
         href="#"
         onClick={(event) => {
           event.preventDefault();
           onNavigate("Overview");
         }}
       >
-        <span className="brand-mark">
+        <span className="sidebar__brand-mark">
           <Activity size={20} />
         </span>
         <span>
-          rhythm<span className="brand-dot">.</span>
+          rhythm<span className="sidebar__brand-dot">.</span>
         </span>
       </a>
-      <div className="workspace">
-        <div className="workspace-icon">☁️</div>
-        <div>
-          <b>My planner</b>
-          <small>Your personal space</small>
-        </div>
-      </div>
-      <div className="nav-label">WORKSPACE</div>
-      <nav>
-        {links.map(([label, Icon]) => (
-          <button
-            key={label}
-            className={`nav-item ${activePage === label ? "selected" : ""}`}
-            onClick={() => onNavigate(label)}
-          >
-            <Icon size={18} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-      <div className="sidebar-bottom">
-        <div className="quote-card">
-          <Sparkles size={16} />
-          <p>
-            Small steps
-            <br />
-            take you far.
-          </p>
-          <span>Keep your own rhythm ✨</span>
-        </div>
-      </div>
+      <section className="sidebar__section" aria-label="Workspace">
+        <div className="sidebar__section-label">WORKSPACE</div>
+        <nav className="sidebar__nav">
+          {links.map(([label, Icon]) => (
+            <button
+              key={label}
+              className={`sidebar__nav-item ${activePage === label ? "sidebar__nav-item--active" : ""}`}
+              onClick={() => onNavigate(label)}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      </section>
     </aside>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Habit, Task, getWeekDates, type TaskData, type WeekStartsOn } from "./models.ts";
+import { Habit, Task, getWeekDates, type WeekStartsOn } from "./models.ts";
 import { HabitsPanel } from "./components/HabitsPanel.tsx";
 import { ItemEditor } from "./components/ItemEditor.tsx";
 import { ProgressCards } from "./components/ProgressCards.tsx";
@@ -21,66 +21,6 @@ async function api(path: string, init: RequestInit = {}) {
   if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error ?? "Request failed");
   return response.status === 204 ? null : response.json();
 }
-const SAMPLE_HABITS = [
-  {
-    id: 1,
-    title: "Morning stretch",
-    note: "10 minutes for yourself",
-    icon: "☀️",
-    color: "#f4a956",
-    completionDates: [],
-  },
-  {
-    id: 2,
-    title: "Read a book",
-    note: "At least 20 pages",
-    icon: "📖",
-    color: "#a18cdb",
-    completionDates: [],
-  },
-  {
-    id: 3,
-    title: "Drink 2L of water",
-    note: "One glass at a time",
-    icon: "💧",
-    color: "#6dadda",
-    completionDates: [],
-  },
-  {
-    id: 4,
-    title: "Phone-free morning",
-    note: "First 30 minutes",
-    icon: "🌿",
-    color: "#7fa98a",
-    completionDates: [],
-  },
-];
-
-const SAMPLE_TASKS: TaskData[] = [
-  {
-    id: 1,
-    title: "Prepare presentation",
-    time: "10:30",
-    tag: "Work",
-    done: false,
-  },
-  {
-    id: 2,
-    title: "Pick up parcel",
-    time: "13:00",
-    tag: "Personal",
-    done: false,
-  },
-  {
-    id: 3,
-    title: "Buy groceries for dinner",
-    time: "17:30",
-    tag: "Personal",
-    done: false,
-  },
-  { id: 4, title: "Reply to a message", time: "", tag: "Work", done: true },
-];
-
 const DEFAULT_SETTINGS: { weekStarts: WeekStartsOn; dark: boolean } = {
   weekStarts: "Monday",
   dark: true,
@@ -184,10 +124,8 @@ export default function App() {
       if (registering) {
         const guestHabits = readGuestList(GUEST_HABITS_KEY);
         const guestTasks = readGuestList(GUEST_TASKS_KEY);
-        const importHabits = guestHabits.length ? guestHabits : SAMPLE_HABITS;
-        const importTasks = guestTasks.length ? guestTasks : SAMPLE_TASKS;
-        const response = await fetch("/api/sync/import", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${result.token}` }, body: JSON.stringify({ habits: importHabits, tasks: importTasks }) });
-        if (!response.ok) throw new Error("Account created, but starter data could not be imported. Sign in again to continue.");
+        const response = await fetch("/api/sync/import", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${result.token}` }, body: JSON.stringify({ habits: guestHabits, tasks: guestTasks }) });
+        if (!response.ok) throw new Error("Account created, but your planner data could not be imported. Sign in again to continue.");
         localStorage.removeItem(GUEST_HABITS_KEY);
         localStorage.removeItem(GUEST_TASKS_KEY);
       }
@@ -488,8 +426,8 @@ export default function App() {
   }
 
   function resetPlanner() {
-    setHabits(SAMPLE_HABITS.map((habit) => new Habit(habit)));
-    setTasks(SAMPLE_TASKS.map((task) => new Task(task)));
+    setHabits([]);
+    setTasks([]);
     setTaskTags(DEFAULT_TAGS);
     setSettings(DEFAULT_SETTINGS);
     setModal("");
@@ -527,16 +465,15 @@ export default function App() {
   const isEditorOpen = ["habit", "task", "edit-habit", "edit-task"].includes(
     modal,
   );
-  const pageTitle =
-    activePage === "Overview" ? "Your day, at a glance" : activePage;
+  const pageTitle = activePage === "Overview" ? "Today" : activePage;
 
-  if (!token || !ready || !user) return <div className="auth-screen"><form className="auth-card" onSubmit={submitAuth}><span className="auth-mark">R</span><h1>{authMode === "login" ? "Welcome back" : "Create your account"}</h1><p>Sign in to keep your Rhythm planner in sync.</p><label>Email<input type="email" autoComplete="email" required value={authEmail} onChange={e=>setAuthEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete={authMode === "login" ? "current-password" : "new-password"} minLength={8} required value={authPassword} onChange={e=>setAuthPassword(e.target.value)}/></label>{authError&&<div className="auth-error">{authError}</div>}<button className="primary-button" type="submit">{authMode === "login" ? "Sign in" : "Create account"}</button><button className="auth-switch" type="button" onClick={()=>setAuthMode(authMode === "login" ? "register" : "login")}>{authMode === "login" ? "New to Rhythm? Create an account" : "Already have an account? Sign in"}</button></form></div>;
+  if (!token || !ready || !user) return <div className="auth"><form className="auth__card" onSubmit={submitAuth}><span className="auth__mark">R</span><h1 className="auth__title">{authMode === "login" ? "Welcome back" : "Create your account"}</h1><p className="auth__intro">Sign in to keep your Rhythm planner in sync.</p><label>Email<input type="email" autoComplete="email" required value={authEmail} onChange={e=>setAuthEmail(e.target.value)}/></label><label>Password<input type="password" autoComplete={authMode === "login" ? "current-password" : "new-password"} minLength={8} required value={authPassword} onChange={e=>setAuthPassword(e.target.value)}/></label>{authError&&<div className="auth__error">{authError}</div>}<button className="button button--primary" type="submit">{authMode === "login" ? "Sign in" : "Create account"}</button><button className="auth__switch" type="button" onClick={()=>setAuthMode(authMode === "login" ? "register" : "login")}>{authMode === "login" ? "New to Rhythm? Create an account" : "Already have an account? Sign in"}</button></form></div>;
 
   return (
-    <div className="app-shell">
+    <div className="app">
       {mobileMenuOpen && (
         <button
-          className="mobile-drawer-backdrop"
+          className="drawer-backdrop"
           aria-label="Close navigation menu"
           onClick={() => setMobileMenuOpen(false)}
         />
@@ -546,7 +483,7 @@ export default function App() {
         onNavigate={navigateTo}
         isOpen={mobileMenuOpen}
       />
-      <main className="main-area">
+      <main className="app__main">
         <TopBar
           activePage={activePage}
           isMenuOpen={mobileMenuOpen}
@@ -558,7 +495,7 @@ export default function App() {
           onToggleSearch={toggleSearch}
           onCloseSearch={closeSearch}
         />
-        <div className="content">
+        <div className="page-content">
           <WelcomeHeader dateLabel={dateLabel} title={pageTitle} />
           {activePage === "Settings" ? (
             <SettingsPanel
@@ -580,7 +517,7 @@ export default function App() {
                 totalTasks={tasks.length}
                 bestStreak={bestStreak}
               />
-              <section className="dashboard-grid">
+              <section className="dashboard">
                 <HabitsPanel
                   habits={habits}
                   weekDates={weekDates}

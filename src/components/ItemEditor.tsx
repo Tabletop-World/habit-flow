@@ -53,17 +53,17 @@ export function ItemEditor({
       >
         <button
           type="button"
-          className="modal-close"
+          className="modal__close"
           onClick={onClose}
           aria-label="Close"
         >
           <X size={18} />
         </button>
-        <div className="modal-icon">{isHabit ? "🌱" : "✍️"}</div>
-        <h2>
+        <div className="modal__icon">{isHabit ? "🌱" : "✍️"}</div>
+        <h2 className="modal__title">
           {isEditing ? "Edit" : "New"} {isHabit ? "habit" : "task"}
         </h2>
-        <p>
+        <p className="modal__copy">
           {isHabit
             ? "Add a small step to your routine."
             : "Write it down and clear your mind."}
@@ -79,8 +79,8 @@ export function ItemEditor({
         />
         {isHabit && (
           <>
-            <fieldset className="habit-icon-picker">
-              <div className="habit-icon-options">
+            <fieldset className="editor__icon-picker">
+              <div className="editor__icon-options">
                 {[
                   "✨",
                   "🌱",
@@ -98,7 +98,7 @@ export function ItemEditor({
                   <button
                     key={icon}
                     type="button"
-                    className={`habit-icon-option ${habitIcon === icon ? "selected" : ""}`}
+                    className={`editor__icon-option ${habitIcon === icon ? "editor__icon-option--selected" : ""}`}
                     aria-label={`Choose ${icon} icon`}
                     aria-pressed={habitIcon === icon}
                     onClick={() => onHabitIconChange(icon)}
@@ -118,11 +118,11 @@ export function ItemEditor({
           </>
         )}
         {!isHabit && (
-          <div className="task-details-fields">
-            <label className="task-field">
+          <div className="editor__task-fields">
+            <label className="editor__field">
               <span>Tag</span>
               <select
-                className="task-tag-select"
+                className="editor__tag-select"
                 value={creatingTag ? "__new_tag__" : draftTag}
                 onChange={(event) => onTagChange(event.target.value)}
                 aria-label="Task tag"
@@ -145,7 +145,7 @@ export function ItemEditor({
                 />
               )}
             </label>
-            <label className="task-field">
+            <label className="editor__field">
               <span>Time</span>
               <input
                 type="time"
@@ -156,7 +156,7 @@ export function ItemEditor({
             </label>
           </div>
         )}
-        <button className="primary-button" type="submit">
+        <button className="button button--primary" type="submit">
           {isEditing ? (
             "Save changes"
           ) : (

@@ -1,0 +1,21 @@
+$font-body: "DM Sans";
+$font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia;
+$ink: #252923;
+$canvas: #f6f7f3;
+$space-unit: 4px;
+$radius-control: 9px;
+$radius-panel: 13px;
+$breakpoints: (
+  small: 390px,
+  mobile: 680px,
+  tablet: 1050px,
+);
+
+$paper: #fff;
+$rule: #ebeee8;
+$accent: #718f6d;
+$muted: #959b91;
+
+@function spacing($steps) {
+  @return $space-unit * $steps;
+}

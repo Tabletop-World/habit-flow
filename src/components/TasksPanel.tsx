@@ -26,17 +26,17 @@ export function TasksPanel({
 }: TasksPanelProps) {
   const activeCount = tasks.filter((task) => !task.done).length;
   return (
-    <section className="panel tasks-panel">
-      <div className="panel-head">
+    <section className="panel panel--tasks">
+      <div className="panel__head">
         <div>
-          <div className="title-line">
-            <h2>To-do list</h2>
-            <span className="pill">{activeCount} left</span>
+          <div className="panel__title-line">
+            <h2 className="panel__title">To-do list</h2>
+            <span className="panel__count">{activeCount} left</span>
           </div>
-          <p>Make space for what matters</p>
+          <p className="panel__summary">Make space for what matters</p>
         </div>
         <button
-          className="more-button"
+          className="icon-overflow"
           aria-label="Clear completed tasks"
           title="Clear completed tasks"
           onClick={onClearCompleted}
@@ -44,11 +44,11 @@ export function TasksPanel({
           <Trash2 size={17} />
         </button>
       </div>
-      <div className="task-filters">
+      <div className="task-filter">
         {(["All", "Active", "Completed"] as const).map((option) => (
           <button
             key={option}
-            className={filter === option ? "active" : ""}
+            className={`task-filter__button ${filter === option ? "task-filter__button--active" : ""}`}
             onClick={() => onFilterChange(option)}
           >
             {option}
@@ -59,11 +59,11 @@ export function TasksPanel({
         {visibleTasks.length ? (
           visibleTasks.map((task) => (
             <div
-              className={`task-row ${task.done ? "task-done" : ""}`}
+              className={`task-list__row ${task.done ? "task-list__row--complete" : ""}`}
               key={task.id}
             >
               <button
-                className={`task-check ${task.done ? "done" : ""}`}
+                className={`task-list__check ${task.done ? "task-list__check--complete" : ""}`}
                 onClick={() => onToggleTask(task)}
                 aria-label={
                   task.done ? "Mark task active" : "Mark task complete"
@@ -71,12 +71,12 @@ export function TasksPanel({
               >
                 {task.done && <Check size={13} />}
               </button>
-              <div className="task-copy">
+              <div className="task-list__copy">
                 <b>{task.title}</b>
                 <span>
                   {task.time && (
                     <>
-                      <span className="task-time">◷ {task.time}</span>
+                      <span className="task-list__time">◷ {task.time}</span>
                       <i />{" "}
                     </>
                   )}
@@ -84,7 +84,7 @@ export function TasksPanel({
                 </span>
               </div>
               <button
-                className="task-edit-button"
+                className="task-list__edit"
                 aria-label={`Edit task ${task.title}`}
                 title="Edit task"
                 onClick={() => onEditTask(task)}
@@ -92,7 +92,7 @@ export function TasksPanel({
                 <Pencil size={14} />
               </button>
               <button
-                className="task-more"
+                className="task-list__more"
                 aria-label={`Delete ${task.title}`}
                 title="Delete task"
                 onClick={() => onDeleteTask(task)}
@@ -102,10 +102,10 @@ export function TasksPanel({
             </div>
           ))
         ) : (
-          <div className="empty-state">Nothing here yet 🌱</div>
+          <div className="task-list__empty">Nothing here yet 🌱</div>
         )}
       </div>
-      <button className="add-task" onClick={onAddTask}>
+      <button className="task-list__add" onClick={onAddTask}>
         <Plus size={16} /> Add a task
       </button>
     </section>

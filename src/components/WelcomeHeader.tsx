@@ -1,15 +1,13 @@
 export function WelcomeHeader({ dateLabel, title }: { dateLabel: string; title: string }) {
   return (
-    <section className="welcome-row">
+    <section className="welcome">
       <div>
-        <div className="date-line">
-          <span className="date-dot" />
+        <div className="welcome__date">
+          <span className="welcome__date-dot" />
           {dateLabel}
         </div>
-        <h1>
-          {title} <span>👋</span>
-        </h1>
-        <p className="subtitle">A good day to move closer to your goals.</p>
+        <h1>{title}</h1>
+        <p className="welcome__subtitle">Your habits and tasks, gathered in one place.</p>
       </div>
     </section>
   );

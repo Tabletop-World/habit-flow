@@ -34,16 +34,16 @@ export function HabitsPanel({
   onAddHabit,
 }: HabitsPanelProps) {
   return (
-    <section className="panel habits-panel">
-      <div className="panel-head">
+    <section className="panel panel--habits">
+      <div className="panel__head">
         <div>
-          <div className="title-line">
-            <h2>My habits</h2>
-            <span className="pill">{habits.length}</span>
+          <div className="panel__title-line">
+            <h2 className="panel__title">My habits</h2>
+            <span className="panel__count">{habits.length}</span>
           </div>
-          <p>Keep a steady rhythm each week</p>
+          <p className="panel__summary">Keep a steady rhythm each week</p>
         </div>
-        <div className="habit-heading-actions">
+        <div className="habit-toolbar">
           <div className="date-controls">
             <button className="today-button" onClick={() => onChangeWeek(0)}>
               <CalendarDays size={16} /> Today
@@ -65,12 +65,12 @@ export function HabitsPanel({
           </div>
         </div>
       </div>
-      <div className="week-head">
-        <span className="week-caption">THIS WEEK</span>
+      <div className="week-grid__head">
+        <span className="week-grid__caption">THIS WEEK</span>
         {weekDates.map((day, index) => (
           <div
             key={day.toISOString()}
-            className={`day-head ${index === todayIndex ? "current" : ""}`}
+            className={`week-grid__day ${index === todayIndex ? "week-grid__day--today" : ""}`}
           >
             <span>{weekdayLabels[index]}</span>
             <b>{day.getDate()}</b>
@@ -80,22 +80,22 @@ export function HabitsPanel({
       </div>
       <div className="habit-list">
         {habits.map((habit) => (
-          <div className="habit-row" key={habit.id}>
-            <div className="habit-info">
+          <div className="habit-list__row" key={habit.id}>
+            <div className="habit-list__info">
               <span
-                className="habit-emoji"
+                className="habit-list__icon"
                 style={{ background: `${habit.color}20` }}
               >
                 {habit.icon}
               </span>
-              <div className="habit-title-copy">
+              <div className="habit-list__copy">
                 <b>{habit.title}</b>
                 {habit.note && <small>{habit.note}</small>}
               </div>
-              <div className="habit-actions">
+              <div className="habit-list__actions">
                 <button
                   type="button"
-                  className="item-edit-button"
+                  className="habit-list__edit"
                   aria-label={`Edit habit ${habit.title}`}
                   title="Edit habit"
                   onClick={() => onEditHabit(habit)}
@@ -104,7 +104,7 @@ export function HabitsPanel({
                 </button>
                 <button
                   type="button"
-                  className="item-delete-button"
+                  className="habit-list__delete"
                   aria-label={`Delete habit ${habit.title}`}
                   title="Delete habit"
                   onClick={() => onDeleteHabit(habit)}
@@ -113,33 +113,33 @@ export function HabitsPanel({
                 </button>
               </div>
             </div>
-            <div className="habit-days">
+            <div className="habit-list__days">
               {weekDates.map((day, index) => {
                 const complete = habit.isCompleteOn(day);
                 return (
                   <button
                     key={day.toISOString()}
                     onClick={() => onToggleHabit(habit, day)}
-                    className={`habit-check ${complete ? "checked" : ""} ${index === todayIndex ? "today-check" : ""}`}
+                    className={`habit-list__check ${complete ? "habit-list__check--complete" : ""} ${index === todayIndex ? "habit-list__check--today" : ""}`}
                     aria-label={`${habit.title}, ${weekdayLabels[index]} ${day.getDate()}`}
                   >
                     {complete ? (
                       <Check size={13} />
                     ) : (
-                      <span className="empty-dot" />
+                      <span className="week-grid__empty" />
                     )}
                   </button>
                 );
               })}
             </div>
-            <div className="habit-streak">
+            <div className="habit-list__streak">
               <Flame size={14} />
               {habit.getStreak()}
             </div>
           </div>
         ))}
       </div>
-      <button className="add-habit" onClick={onAddHabit}>
+      <button className="habit-list__add" onClick={onAddHabit}>
         <Plus size={16} />
         Add a habit
       </button>

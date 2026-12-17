@@ -18,59 +18,58 @@ export function ProgressCards({
   bestStreak,
 }: ProgressCardsProps) {
   return (
-    <section className="stats-grid">
-      <div className="stat-card progress-stat">
-        <div className="stat-top">
+    <section className="stats">
+      <div className="stat-card">
+        <div className="stat-card__top">
           <span>Today's progress</span>
-          <span className="stat-icon green">
+          <span className="stat-card__icon stat-card__icon--green">
             <Activity size={17} />
           </span>
         </div>
-        <div className="stat-value">
+        <div className="stat-card__value">
           {progress}
           <small>%</small>
         </div>
-        <div className="progress-track">
+        <div className="progress-bar">
           <i style={{ width: `${progress}%` }} />
         </div>
-        <div className="stat-foot">You are moving in the right direction</div>
+        <div className="stat-card__note">of today’s habits and tasks complete</div>
       </div>
       <div className="stat-card">
-        <div className="stat-top">
+        <div className="stat-card__top">
           <span>Habits completed</span>
-          <span className="stat-icon peach">
+          <span className="stat-card__icon stat-card__icon--peach">
             <Target size={17} />
           </span>
         </div>
-        <div className="stat-value">
+        <div className="stat-card__value">
           {completedHabits}
           <small> / {totalHabits}</small>
         </div>
-        <div className="stat-foot">Keep building your routine</div>
+        <div className="stat-card__note">checked off today</div>
       </div>
       <div className="stat-card">
-        <div className="stat-top">
+        <div className="stat-card__top">
           <span>Tasks completed</span>
-          <span className="stat-icon lilac">
+          <span className="stat-card__icon stat-card__icon--sand">
             <CheckCheck size={17} />
           </span>
         </div>
-        <div className="stat-value">
+        <div className="stat-card__value">
           {completedTasks}
           <small> / {totalTasks}</small>
         </div>
-        <div className="stat-foot">One step at a time</div>
+        <div className="stat-card__note">finished today</div>
       </div>
-      <div className="streak-card">
-        <div className="flame-bg">✦</div>
-        <div className="stat-top">
+      <div className="stat-card stat-card--streak">
+        <div className="stat-card__top">
           <span>Best streak</span>
-          <Flame size={18} className="flame" />
+          <Flame size={18} className="stat-card__flame" />
         </div>
-        <div className="stat-value">
+        <div className="stat-card__value">
           {bestStreak} <small>days</small>
         </div>
-        <div className="stat-foot">Keep showing up for yourself</div>
+        <div className="stat-card__note">your longest run</div>
       </div>
     </section>
   );

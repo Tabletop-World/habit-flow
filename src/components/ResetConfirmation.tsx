@@ -6,16 +6,16 @@ export function ResetConfirmation({ onConfirm, onCancel }: ResetConfirmationProp
   return (
     <div className="modal-backdrop" onClick={onCancel}>
       <div className="modal" onClick={(event) => event.stopPropagation()}>
-        <button className="modal-close" onClick={onCancel} aria-label="Close">
+        <button className="modal__close" onClick={onCancel} aria-label="Close">
           <X size={18} />
         </button>
-        <h2>Reset your planner?</h2>
-        <p>This restores sample habits, tasks, and preferences.</p>
-        <div className="modal-actions">
-          <button className="secondary-button" onClick={onCancel}>
+        <h2 className="modal__title">Reset your planner?</h2>
+        <p className="modal__copy">This clears your habits and tasks and restores the default preferences.</p>
+        <div className="modal__actions">
+          <button className="button button--secondary" onClick={onCancel}>
             Cancel
           </button>
-          <button className="primary-button" type="button" onClick={onConfirm}>
+          <button className="button button--primary" type="button" onClick={onConfirm}>
             Reset planner
           </button>
         </div>

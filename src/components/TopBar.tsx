@@ -24,22 +24,22 @@ export function TopBar({
   onCloseSearch,
 }: TopBarProps) {
   return (
-    <header className={`topbar ${isSearchOpen ? "search-active" : ""}`}>
+    <header className={`topbar ${isSearchOpen ? "topbar--searching" : ""}`}>
       <button
-        className="mobile-menu-toggle"
+        className="topbar__menu-toggle"
         aria-label="Open navigation menu"
         aria-expanded={isMenuOpen}
         onClick={onOpenMenu}
       >
         <Menu size={20} />
       </button>
-      <div className="crumb">
+      <div className="topbar__crumb">
         My planner <ChevronRight size={14} /> <b>{activePage}</b>
       </div>
-      <div className="top-actions">
+      <div className="topbar__actions">
         {isSearchOpen && (
           <input
-            className={`search-input ${isSearchClosing ? "closing" : ""}`}
+            className={`topbar__search ${isSearchClosing ? "topbar__search--closing" : ""}`}
             autoFocus
             placeholder="Search tasks..."
             value={query}
